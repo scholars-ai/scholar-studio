@@ -34,7 +34,7 @@ from scholar_runtime import (
 from scholar_studio.agents import RuntimeTopicJudge, RuntimeTopicScout
 from scholar_studio.assets import AssetLoader
 from scholar_studio.domain.models import AgentRunRecord, RawItem, Topic
-from scholar_studio.paths import evals_dir
+from scholar_studio.paths import evals_dir, load_dotenv
 from scholar_studio.sourcing import fetch_source
 from scholar_studio.storage import InMemoryRepository, PostgresRepository, apply_migrations
 
@@ -225,6 +225,7 @@ async def cmd_eval_topics(experiment: str, dataset_file: str | None) -> int:
 
 
 def main() -> int:
+    load_dotenv()
     parser = argparse.ArgumentParser(prog="scholar_studio.cli")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("db-init", help="Apply PostgreSQL SQL migrations")
