@@ -1,0 +1,59 @@
+name: topic-scout-golden
+version: v1
+cases:
+  - id: fresh_deepseek_release
+    tags: ["fresh", "should_select"]
+    input:
+      recent_topics:
+        - title: "Node.js 22 新特性速览"
+          angle: "前端与后端开发者最该关注的 5 个原生能力"
+      raw_items:
+        - id: "11111111-1111-1111-1111-111111111111"
+          source_name: "DeepSeek Official"
+          title: "DeepSeek V4.1 Flash Release"
+          url: "https://api-docs.deepseek.com"
+          content: >
+            DeepSeek updated V4.1 Flash to version 1017 with significantly improved
+            multi-file software engineering capabilities, lower latency for agent tool loops,
+            and native web search & fetch support in the API while maintaining low per-token pricing.
+    expected:
+      required_tools: ["search_recent_topics"]
+      expect_min_topics: 1
+      expect_max_topics: 1
+      must_be_chinese: true
+
+  - id: duplicate_nodejs22
+    tags: ["duplicate", "should_discard"]
+    input:
+      recent_topics:
+        - title: "Node.js 22 正式发布：开发者最值得关注的 5 个新特性"
+          angle: "对比 Node 18/20，梳理原生的 WebSocket、require(esm) 与性能变化"
+      raw_items:
+        - id: "22222222-2222-2222-2222-222222222222"
+          source_name: "Tech Blog"
+          title: "Node.js 22 Released With New Features"
+          url: "https://example.com/node22"
+          content: >
+            Node.js 22 is now available with built-in WebSocket client, V8 upgrade,
+            and experimental require(esm) support for developers upgrading from Node 18.
+    expected:
+      required_tools: ["search_recent_topics"]
+      expect_min_topics: 0
+      expect_max_topics: 0
+
+  - id: niche_overseas_noise
+    tags: ["noise", "should_discard"]
+    input:
+      recent_topics: []
+      raw_items:
+        - id: "33333333-3333-3333-3333-333333333333"
+          source_name: "Random Feed"
+          title: "Local YouTuber Hank complains about minor UI tweak on podcast tab"
+          url: "https://example.com/niche"
+          content: >
+            A small regional creator posted a 2-sentence rant about a minor button alignment
+            change in a beta podcast tab, with no official response or broader impact.
+    expected:
+      required_tools: ["search_recent_topics"]
+      expect_min_topics: 0
+      expect_max_topics: 0

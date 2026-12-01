@@ -1,0 +1,27 @@
+# Model routing for scholar-studio.
+# Currently runs on DeepSeek; switch any task to Gemini by changing one line!
+retry_max_attempts: 3
+
+providers:
+  deepseek:
+    protocol: openai
+    base_url: https://api.deepseek.com
+    api_key_env: DEEPSEEK_API_KEY
+    json_mode: object
+    timeout_seconds: 120.0
+    preserve_reasoning: true
+
+  gemini:
+    protocol: gemini
+    api_key_env: GEMINI_API_KEY
+    timeout_seconds: 120.0
+
+tasks:
+  topic_scout: deepseek/deepseek-chat
+  topic_judge: deepseek/deepseek-chat
+  article_writer: deepseek/deepseek-chat
+  article_judge: deepseek/deepseek-chat
+  reflector: deepseek/deepseek-chat
+  # Example future Gemini migration:
+  # topic_scout: gemini/gemini-2.5-flash
+  # article_writer: gemini/gemini-2.5-pro

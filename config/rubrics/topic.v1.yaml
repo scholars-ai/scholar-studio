@@ -1,0 +1,79 @@
+# 选题评分 Rubric（带完整 2/5/8/10 分档标尺 anchors，彻底解决旧版分数挤在 70-85 无区分度的问题）
+id: topic
+version: v1
+pass_threshold: 70.0
+dimensions:
+  - key: audience_value
+    name: 中文受众价值
+    description: 对中文社区的 AI 学习者、开发者或科技读者是否有清晰的信息增量、实用价值或现实影响。
+    weight: 0.30
+    veto_below: 5.0
+    anchors:
+      - score: 2
+        description: 强依赖海外小众人物/政策背景且未本地化解释，或纯公关软文，中文读者看完无感。
+      - score: 5
+        description: 事件有一定知名度，但只是常识复述，缺乏对中文读者的明确启发或实际影响。
+      - score: 8
+        description: 直击中文 AI 开发者/用户的具体痛点（成本、效率、工具选型或安全风险），信息增量清晰。
+      - score: 10
+        description: 具备强破圈或强收藏价值，能直接改变读者的工作流、技术判断或认知框架。
+
+  - key: angle_specificity
+    name: 切口具体性
+    description: 选题是否具体、有明确冲突/对比/数据支撑，避免宽泛空洞的宏大叙事。
+    weight: 0.25
+    veto_below: 5.0
+    anchors:
+      - score: 2
+        description: 标题和角度空泛（如“XX 的繁荣与隐忧”“科技与自然的博弈”），或者纯英文未本地化。
+      - score: 5
+        description: 只是新闻标题的同义改写，没有独立视角，写出来容易沦为新闻通稿。
+      - score: 8
+        description: 切口锋利具体，明确指出核心机制、关键数据反差或具体落地场景。
+      - score: 10
+        description: 视角独特且可展开成结构严密、有证据链和反例的高价值长文。
+
+  - key: differentiation
+    name: 差异化与去重
+    description: 相比常见快讯和已有选题，是否避免了换皮重复并具备独特展开空间。
+    weight: 0.20
+    veto_below: null
+    anchors:
+      - score: 2
+        description: 与近期已发/候选选题高度重复，仅替换措辞，无新增事实或视角。
+      - score: 5
+        description: 切入角度比较常规，和市面上多数科技号报道大同小异。
+      - score: 8
+        description: 结合具体技术细节、跨源对照或实测维度，明显区别于普通搬运快讯。
+      - score: 10
+        description: 找到主流报道忽略的关键细节或二阶影响，辨识度极高。
+
+  - key: material_richness
+    name: 素材事实支撑
+    description: 关联素材是否足以写出事实扎实、细节可信的文章，而不是只有一句话新闻。
+    weight: 0.15
+    veto_below: 4.0
+    anchors:
+      - score: 2
+        description: 只有一句模糊传闻或标题，缺乏可核验数据、技术细节或一手来源。
+      - score: 5
+        description: 有基本事件经过，但缺少具体数据、对比或原理细节，写作需要大量补充。
+      - score: 8
+        description: 包含一手博客/论文/数据/具体案例，足够支撑一篇扎实可读的深度内容。
+      - score: 10
+        description: 多源交叉印证、数据与技术细节极丰富，天然适合多平台高质量展开。
+
+  - key: timeliness
+    name: 时效与窗口期
+    description: 是否处于讨论窗口期，或常青话题是否给出了“为什么现在值得看”的理由。
+    weight: 0.10
+    veto_below: null
+    anchors:
+      - score: 2
+        description: 明显过时的旧闻，且无新进展或回顾契机。
+      - score: 5
+        description: 热度已过高峰，但仍有一定补充讨论空间。
+      - score: 8
+        description: 处于刚发布/热议窗口，或紧扣当下热点切入常青问题。
+      - score: 10
+        description: 重大发布/行业拐点第一窗口期，具备极强传播势能。
