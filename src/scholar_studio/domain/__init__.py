@@ -2,11 +2,17 @@
 
 from scholar_studio.domain.models import (
     AgentRunRecord,
+    Article,
+    ArticleDraft,
+    ArticleEvaluation,
+    ArticleOutline,
+    ArticleStatus,
     DiscardedMaterial,
     FullTextMode,
     Insight,
     InsightKind,
     InsightStatus,
+    OutlineSection,
     Platform,
     PlatformConstraints,
     PlatformProfile,
@@ -22,21 +28,33 @@ from scholar_studio.domain.models import (
     TopicStatus,
 )
 from scholar_studio.domain.ports import (
+    ArticleJudgeExecution,
+    ArticleJudgePort,
     JudgeExecution,
     ScoutExecution,
     StudioRepository,
     TopicJudgePort,
     TopicScoutPort,
+    WritingExecution,
+    WritingWorkflowPort,
 )
 
 __all__ = [
     "AgentRunRecord",
+    "Article",
+    "ArticleDraft",
+    "ArticleEvaluation",
+    "ArticleJudgeExecution",
+    "ArticleJudgePort",
+    "ArticleOutline",
+    "ArticleStatus",
     "DiscardedMaterial",
     "FullTextMode",
     "Insight",
     "InsightKind",
     "InsightStatus",
     "JudgeExecution",
+    "OutlineSection",
     "Platform",
     "PlatformConstraints",
     "PlatformProfile",
@@ -54,4 +72,6 @@ __all__ = [
     "TopicScoutOutput",
     "TopicScoutPort",
     "TopicStatus",
+    "WritingExecution",
+    "WritingWorkflowPort",
 ]

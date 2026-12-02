@@ -1,0 +1,64 @@
+# 微信公众号文章评审 Rubric（带 2/5/8/10 分档标尺 + 事实准确一票否决）
+id: article-wechat
+version: v1
+pass_threshold: 72.0
+dimensions:
+  - key: accuracy
+    name: 事实准确
+    description: 所有事件经过、技术细节与数据严格忠于素材，不虚构案例或引用。
+    weight: 0.30
+    veto_below: 6.0
+    anchors:
+      - score: 2
+        description: 编造数据、夸大事实或出现明显技术事实错误。
+      - score: 6
+        description: 核心事实正确，但部分细节表述略模糊。
+      - score: 8
+        description: 事实扎实可追溯，技术细节向大众读者解释准确不失真。
+      - score: 10
+        description: 零幻觉、有出处感，在专业准确与通俗易懂之间平衡极佳。
+
+  - key: narrative_and_rhythm
+    name: 叙事与阅读节奏
+    description: 开头100字用具体场景建立动机，小标题因果递进，长短句交替适合移动端深读。
+    weight: 0.25
+    veto_below: null
+    anchors:
+      - score: 2
+        description: 开头套话连篇，正文是干瘪的新闻拼贴，读两段就想退出。
+      - score: 5
+        description: 叙事通顺但节奏偏平，小标题之间缺少递进张力。
+      - score: 8
+        description: 场景切入自然，小标题推进流畅，段落长短有呼吸感。
+      - score: 10
+        description: 兼具新闻现场感与深度观察节奏，一口气读完且结尾回扣有力。
+
+  - key: insight_density
+    name: 洞察与信息密度
+    description: 有独立判断和克制的金句提炼，不喊空口号、不注水凑字数。
+    weight: 0.25
+    veto_below: null
+    anchors:
+      - score: 2
+        description: 大量废话注水或空洞宏大叙事（如“开启新时代”“机遇与挑战并存”）。
+      - score: 5
+        description: 信息完整但观点偏平庸，看完记不住核心判断。
+      - score: 8
+        description: 判断清晰、论据扎实，有能让人想划线转发的克制洞见。
+      - score: 10
+        description: 视角透彻、信息密度极高，每节都给读者带来认知刷新。
+
+  - key: reader_resonance
+    name: 中文读者共鸣与行动启发
+    description: 与中文科技从业者/学习者的真实处境相连，给出清晰启发。
+    weight: 0.20
+    veto_below: null
+    anchors:
+      - score: 2
+        description: 像生硬的英文外刊机翻，与中文读者处境脱节。
+      - score: 5
+        description: 本地化尚可，但对读者的具体意义讲得不够透彻。
+      - score: 8
+        description: 贴近中文科技圈语境，行动建议务实可参考。
+      - score: 10
+        description: 高度契合中文读者关切，兼具传播讨论度与长期收藏价值。

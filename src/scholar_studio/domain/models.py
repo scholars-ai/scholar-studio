@@ -13,6 +13,7 @@ SourceRole = Literal["material", "signal"]
 FullTextMode = Literal["rss_description", "fetch_page"]
 RawItemStatus = Literal["new", "scouted", "discarded"]
 TopicStatus = Literal["candidate", "approved", "rejected", "written"]
+ArticleStatus = Literal["draft", "pending_review", "approved", "published", "rejected"]
 InsightKind = Literal["topic_lesson", "writing_lesson", "platform_lesson", "source_lesson"]
 InsightStatus = Literal["candidate", "active", "retired"]
 
@@ -151,3 +152,47 @@ class PlatformProfile(BaseModel):
     @property
     def full_version(self) -> str:
         return f"{self.id}@{self.version}"
+
+
+class OutlineSection(BaseModel):
+    heading: str = Field(min_length=2)
+    key_point: str = Field(min_length=4)
+    evidence_raw_item_ids: list[UUID] = Field(default_factory=list)
+
+
+class ArticleOutline(BaseModel):
+    title: str = Field(min_length=3)
+    hook: str = Field(min_length=5)
+    sections: list[OutlineSection] = Field(min_length=2, max_length=6)
+
+
+class ArticleDraft(BaseModel):
+    title: str = Field(min_length=3)
+    content_md: str = Field(min_length=50)
+
+
+class Article(BaseModel):
+    id: UUID = Field(default_factory=uuid4)
+    topic_id: UUID
+    platform: Platform
+    version: int = Field(default=1, ge=1)
+    title: str
+    content_md: str
+    status: ArticleStatus = "draft"
+    latest_score: float | None = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class ArticleEvaluation(BaseModel):
+    id: UUID = Field(default_factory=uuid4)
+    article_id: UUID
+    rubric_version: str
+    judge_model: str
+    dimension_scores: dict[str, float]
+    dimension_reasons: dict[str, str] = Field(default_factory=dict)
+    total_score: float
+    pass_threshold: float
+    vetoed_dimension: str | None = None
+    passed: bool
+    rationale: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

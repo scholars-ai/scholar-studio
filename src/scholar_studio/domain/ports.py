@@ -15,6 +15,10 @@ from scholar_runtime.types import Usage
 
 from scholar_studio.domain.models import (
     AgentRunRecord,
+    Article,
+    ArticleEvaluation,
+    ArticleOutline,
+    ArticleStatus,
     Insight,
     InsightKind,
     Platform,
@@ -50,6 +54,31 @@ class JudgeExecution:
     latency_ms: float
 
 
+@dataclass(frozen=True, slots=True)
+class WritingExecution:
+    outline: ArticleOutline
+    title: str
+    content_md: str
+    character_count: int
+    tag_count: int
+    repair_rounds: int
+    constraint_violations: list[str]
+    usage: Usage
+    cost_usd: float | None
+    latency_ms: float
+    prompt_version: str = ""
+    profile_version: str = ""
+    model: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class ArticleJudgeExecution:
+    evaluation: ArticleEvaluation
+    usage: Usage
+    cost_usd: float | None
+    latency_ms: float
+
+
 @runtime_checkable
 class StudioRepository(Protocol):
     """Storage port implemented by both PostgresRepository and InMemoryRepository."""
@@ -71,6 +100,8 @@ class StudioRepository(Protocol):
 
     async def get_raw_item(self, item_id: UUID) -> RawItem | None: ...
 
+    async def list_raw_items_by_ids(self, item_ids: list[UUID]) -> list[RawItem]: ...
+
     async def update_raw_items_status(
         self, item_ids: list[UUID], status: RawItemStatus
     ) -> None: ...
@@ -78,6 +109,13 @@ class StudioRepository(Protocol):
     async def create_topic(self, topic: Topic) -> Topic: ...
 
     async def get_topic(self, topic_id: UUID) -> Topic | None: ...
+
+    async def list_topics(
+        self,
+        *,
+        status: TopicStatus | None = None,
+        limit: int = 20,
+    ) -> list[Topic]: ...
 
     async def list_recent_topics(
         self,
@@ -95,6 +133,32 @@ class StudioRepository(Protocol):
     ) -> None: ...
 
     async def save_topic_evaluation(self, evaluation: TopicEvaluation) -> TopicEvaluation: ...
+
+    async def next_article_version(self, topic_id: UUID, platform: Platform) -> int: ...
+
+    async def create_article(self, article: Article) -> Article: ...
+
+    async def get_article(self, article_id: UUID) -> Article | None: ...
+
+    async def list_articles(
+        self,
+        *,
+        topic_id: UUID | None = None,
+        status: ArticleStatus | None = None,
+        limit: int = 20,
+    ) -> list[Article]: ...
+
+    async def update_article_score_and_status(
+        self,
+        article_id: UUID,
+        *,
+        status: ArticleStatus,
+        latest_score: float,
+    ) -> None: ...
+
+    async def save_article_evaluation(
+        self, evaluation: ArticleEvaluation
+    ) -> ArticleEvaluation: ...
 
     async def list_active_insights(
         self,
@@ -121,3 +185,27 @@ class TopicJudgePort(Protocol):
     """Engine-agnostic port for TopicJudge."""
 
     async def evaluate(self, topic: Topic, materials: list[RawItem]) -> JudgeExecution: ...
+
+
+@runtime_checkable
+class WritingWorkflowPort(Protocol):
+    """Engine-agnostic port for the Writing Evaluator-Optimizer Workflow."""
+
+    async def write(
+        self,
+        topic: Topic,
+        platform: Platform,
+        materials: list[RawItem],
+    ) -> WritingExecution: ...
+
+
+@runtime_checkable
+class ArticleJudgePort(Protocol):
+    """Engine-agnostic port for platform-specific ArticleJudge."""
+
+    async def evaluate(
+        self,
+        article: Article,
+        topic: Topic,
+        materials: list[RawItem],
+    ) -> ArticleJudgeExecution: ...

@@ -6,6 +6,9 @@ from uuid import UUID
 
 from scholar_studio.domain.models import (
     AgentRunRecord,
+    Article,
+    ArticleEvaluation,
+    ArticleStatus,
     Insight,
     InsightKind,
     Platform,
@@ -28,6 +31,8 @@ class InMemoryRepository:
         self._hashes: set[str] = set()
         self.topics: dict[UUID, Topic] = {}
         self.topic_evaluations: list[TopicEvaluation] = []
+        self.articles: dict[UUID, Article] = {}
+        self.article_evaluations: list[ArticleEvaluation] = []
         self.insights: dict[UUID, Insight] = {}
         self.agent_runs: list[AgentRunRecord] = []
 
@@ -72,6 +77,9 @@ class InMemoryRepository:
     async def get_raw_item(self, item_id: UUID) -> RawItem | None:
         return self.raw_items.get(item_id)
 
+    async def list_raw_items_by_ids(self, item_ids: list[UUID]) -> list[RawItem]:
+        return [self.raw_items[i] for i in item_ids if i in self.raw_items]
+
     async def update_raw_items_status(
         self, item_ids: list[UUID], status: RawItemStatus
     ) -> None:
@@ -87,6 +95,17 @@ class InMemoryRepository:
 
     async def get_topic(self, topic_id: UUID) -> Topic | None:
         return self.topics.get(topic_id)
+
+    async def list_topics(
+        self,
+        *,
+        status: TopicStatus | None = None,
+        limit: int = 20,
+    ) -> list[Topic]:
+        items = sorted(self.topics.values(), key=lambda t: t.created_at, reverse=True)
+        if status is not None:
+            items = [t for t in items if t.status == status]
+        return items[:limit]
 
     async def list_recent_topics(
         self,
@@ -122,6 +141,53 @@ class InMemoryRepository:
 
     async def save_topic_evaluation(self, evaluation: TopicEvaluation) -> TopicEvaluation:
         self.topic_evaluations.append(evaluation)
+        return evaluation
+
+    async def next_article_version(self, topic_id: UUID, platform: Platform) -> int:
+        versions = [
+            a.version
+            for a in self.articles.values()
+            if a.topic_id == topic_id and a.platform == platform
+        ]
+        return (max(versions) + 1) if versions else 1
+
+    async def create_article(self, article: Article) -> Article:
+        self.articles[article.id] = article
+        return article
+
+    async def get_article(self, article_id: UUID) -> Article | None:
+        return self.articles.get(article_id)
+
+    async def list_articles(
+        self,
+        *,
+        topic_id: UUID | None = None,
+        status: ArticleStatus | None = None,
+        limit: int = 20,
+    ) -> list[Article]:
+        items = sorted(self.articles.values(), key=lambda a: a.created_at, reverse=True)
+        if topic_id is not None:
+            items = [a for a in items if a.topic_id == topic_id]
+        if status is not None:
+            items = [a for a in items if a.status == status]
+        return items[:limit]
+
+    async def update_article_score_and_status(
+        self,
+        article_id: UUID,
+        *,
+        status: ArticleStatus,
+        latest_score: float,
+    ) -> None:
+        if article_id in self.articles:
+            self.articles[article_id] = self.articles[article_id].model_copy(
+                update={"status": status, "latest_score": latest_score}
+            )
+
+    async def save_article_evaluation(
+        self, evaluation: ArticleEvaluation
+    ) -> ArticleEvaluation:
+        self.article_evaluations.append(evaluation)
         return evaluation
 
     async def list_active_insights(

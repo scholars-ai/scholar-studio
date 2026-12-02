@@ -6,7 +6,15 @@ from uuid import uuid4
 import pytest
 
 from scholar_studio.assets import AssetLoader
-from scholar_studio.domain.models import Insight, RawItem, SourceConfig, Topic, TopicEvaluation
+from scholar_studio.domain.models import (
+    Article,
+    ArticleEvaluation,
+    Insight,
+    RawItem,
+    SourceConfig,
+    Topic,
+    TopicEvaluation,
+)
 from scholar_studio.storage import InMemoryRepository, PostgresRepository, apply_migrations
 
 
@@ -17,6 +25,9 @@ def test_asset_loader_reads_real_versioned_prompts_anchored_rubrics_and_exemplar
     assert "search_recent_topics" in prompt
     assert "宁缺毋滥" in prompt
 
+    writer_prompt = assets.load_prompt("article_writer@v1")
+    assert "事实绝对忠于素材" in writer_prompt
+
     rubric = assets.load_rubric("topic@v1")
     assert rubric.full_version == "topic@v1"
     # Every dimension MUST have concrete calibration anchors (unlike the old empty anchors: []).
@@ -26,6 +37,11 @@ def test_asset_loader_reads_real_versioned_prompts_anchored_rubrics_and_exemplar
         profile = assets.load_profile(platform)
         assert profile.platform == platform
         assert len(profile.exemplars) >= 1
+
+        article_rubric = assets.load_rubric(f"article-{platform}@v1")
+        assert all(len(d.anchors) >= 3 for d in article_rubric.dimensions)
+        acc = next(d for d in article_rubric.dimensions if d.key == "accuracy")
+        assert acc.veto_below == 6.0
 
     sources = assets.load_sources()
     assert len(sources) >= 4
@@ -118,3 +134,35 @@ async def test_postgres_repository_end_to_end() -> None:
         fetched = await repo.get_topic(topic.id)
         assert fetched is not None
         assert fetched.status == "approved"
+
+        version = await repo.next_article_version(topic.id, "zhihu")
+        assert version == 1
+        article = await repo.create_article(
+            Article(
+                topic_id=topic.id,
+                platform="zhihu",
+                version=version,
+                title="PG Smoke Article",
+                content_md="正文内容" * 100,
+            )
+        )
+        a_eval = await repo.save_article_evaluation(
+            ArticleEvaluation(
+                article_id=article.id,
+                rubric_version="article-zhihu@v1",
+                judge_model="test-model",
+                dimension_scores={"accuracy": 9.0},
+                total_score=88.0,
+                pass_threshold=72.0,
+                passed=True,
+                rationale="accurate and deep",
+            )
+        )
+        assert a_eval.passed is True
+        await repo.update_article_score_and_status(
+            article.id, status="pending_review", latest_score=88.0
+        )
+        fetched_article = await repo.get_article(article.id)
+        assert fetched_article is not None
+        assert fetched_article.status == "pending_review"
+        assert await repo.next_article_version(topic.id, "zhihu") == 2

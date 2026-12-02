@@ -1,0 +1,64 @@
+# 知乎文章评审 Rubric（带 2/5/8/10 分档标尺 + 事实准确一票否决）
+id: article-zhihu
+version: v1
+pass_threshold: 72.0
+dimensions:
+  - key: accuracy
+    name: 事实与技术准确
+    description: 严格忠于原始素材，技术概念、数据与适用边界表述准确，区分事实与推断。
+    weight: 0.30
+    veto_below: 6.0
+    anchors:
+      - score: 2
+        description: 存在明显事实错误、技术原理硬伤或编造未提供的基准数据。
+      - score: 6
+        description: 事实无硬伤，但事实与主观推断的边界不够清晰。
+      - score: 8
+        description: 引用准确、技术表述严谨，清楚标注不确定性与边界条件。
+      - score: 10
+        description: 证据链完整严谨，事实、机制推演与个人判断层次分明。
+
+  - key: argument_depth
+    name: 论证深度
+    description: 先给结论再给机制拆解、证据与反例，不止步于复述新闻表面。
+    weight: 0.30
+    veto_below: null
+    anchors:
+      - score: 2
+        description: 简单复述新闻通稿，堆砌空洞套话，没有分析深度。
+      - score: 5
+        description: 有基本观点但缺少底层机制解释或反例权衡。
+      - score: 8
+        description: 深入拆解“为什么重要、工程上改变什么、局限在哪”，逻辑严密。
+      - score: 10
+        description: 具备一线工程师级别的洞察，能指出二阶影响与真实落地权衡。
+
+  - key: structure_and_clarity
+    name: 结构与可读性
+    description: 开门见山回应问题，小标题递进清晰，专业术语解释到位。
+    weight: 0.20
+    veto_below: null
+    anchors:
+      - score: 2
+        description: 结构散乱、铺垫冗长或各节之间逻辑断裂。
+      - score: 5
+        description: 有总分总结构，但段落偏长或论证推进略显平铺直叙。
+      - score: 8
+        description: 开篇直接亮结论，各小节围绕核心问题层层推进，层次分明。
+      - score: 10
+        description: 行文克制犀利，图表/列表/对比恰到好处，长文读完毫不费力。
+
+  - key: engineering_value
+    name: 实践参考价值
+    description: 对开发者/从业者的技术选型、架构决策或避坑有实质启发。
+    weight: 0.20
+    veto_below: null
+    anchors:
+      - score: 2
+        description: 泛泛而谈“未来可期”，没有任何可落地的参考判断。
+      - score: 5
+        description: 结尾给了几条笼统建议，缺乏具体触发条件。
+      - score: 8
+        description: 给出清晰的适用场景、不适用场景和可落地建议。
+      - score: 10
+        description: 可直接作为团队技术评估或架构权衡的参考笔记。

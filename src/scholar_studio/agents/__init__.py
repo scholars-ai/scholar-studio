@@ -1,6 +1,7 @@
-"""Business agents (thin engine adapters + framework-free domain tools)."""
+"""Business agents & judges (thin adapters over scholar-runtime)."""
 
+from scholar_studio.agents.article_judge import RuntimeArticleJudge
 from scholar_studio.agents.topic_judge import RuntimeTopicJudge
 from scholar_studio.agents.topic_scout import RuntimeTopicScout
 
-__all__ = ["RuntimeTopicJudge", "RuntimeTopicScout"]
+__all__ = ["RuntimeArticleJudge", "RuntimeTopicJudge", "RuntimeTopicScout"]

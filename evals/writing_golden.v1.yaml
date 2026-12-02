@@ -1,0 +1,64 @@
+name: writing-workflow-golden
+version: v1
+cases:
+  - id: xhs_deepseek_flash
+    tags: ["xiaohongshu"]
+    input:
+      platform: xiaohongshu
+      topic:
+        title: "DeepSeek V4.1 Flash 更新：Agent 开发者最该关注的 3 个变化"
+        angle: "聚焦多轮工具调用延迟下降、代码能力提升与原生搜索 API 对开发者的实际收益"
+        summary: "拆解 DeepSeek V4.1 Flash-1017 版本更新，结合多轮 Agent 开发场景给出选型建议。"
+      materials:
+        - id: "11111111-1111-1111-1111-111111111111"
+          source_name: "DeepSeek 官方公告"
+          title: "DeepSeek V4.1 Flash-1017 更新说明"
+          content: >
+            DeepSeek V4.1 Flash 现已更新至 V4.1-Flash-1017 版本，在项目级软件开发与代码任务上的能力提升显著；
+            同时保持低延迟和低单价优势，适合高频多轮 Agent 工具调用；
+            API 侧新增网页搜索与网页抓取能力支持，并延续上下文缓存命中折扣机制（缓存命中输入单价显著低于未命中输入）。
+    expected:
+      platform: xiaohongshu
+
+  - id: zhihu_agent_vs_workflow
+    tags: ["zhihu"]
+    input:
+      platform: zhihu
+      topic:
+        title: "AI 应用开发：什么时候该写确定性 Workflow，什么时候才真正需要 Agent？"
+        angle: "用工程控制流与可测性视角拆解 Workflow 与 Agent 的边界，避免盲目堆砌自主循环"
+        summary: "结合 Anthropic 工程实践与内容生产系统案例，拆解控制流、上下文预算与离线 Eval 的落地权衡。"
+      materials:
+        - id: "22222222-2222-2222-2222-222222222222"
+          source_name: "AI Engineering Notes"
+          title: "Workflows vs Agents in Production Systems"
+          content: >
+            生产级 AI 系统里，Workflow 指由代码确定性编排步骤与条件分支（如 Evaluator-Optimizer：
+            生成初稿 -> 确定性校验 -> 不通过才局部修复），具备成本可控、可复现、易调试的优势；
+            Agent 则把控制流交给 LLM，由模型在循环中自主决定调用哪些工具以及何时结束，
+            适合开放式调研、动态去重和未知路径排查。工程上常见误区是把固定流程硬包成多 Agent 群聊，
+            不仅增加延迟和 token 消耗，还会让离线回归评测难以稳定复现。最佳实践是主体用清晰 Workflow，
+            只在真正需要动态信息获取的局部节点引入受控 Tool Loop，并配合带分档标尺的离线 Eval 迭代。
+    expected:
+      platform: zhihu
+
+  - id: wechat_flash_era
+    tags: ["wechat"]
+    input:
+      platform: wechat
+      topic:
+        title: "大模型卷完推理卷速度：低延迟 Flash 模型正在改写 Agent 工程"
+        angle: "从单次对话到十步工具调用，分析低延迟高性价比模型如何推动 Agent 从 Demo 走向日常生产"
+        summary: "结合 DeepSeek V4.1 Flash 更新与多步工作流实践，讨论模型路由、缓存命中与成本结构变化。"
+      materials:
+        - id: "33333333-3333-3333-3333-333333333333"
+          source_name: "DeepSeek 官方公告"
+          title: "DeepSeek V4.1 Flash-1017 发布"
+          content: >
+            DeepSeek V4.1 Flash 更新至 V4.1-Flash-1017，强调项目开发能力显著提升，并新增 API 网页搜索与抓取能力。
+            在真实 Agent 工程中，一个完整任务往往需要 3 到 8 次 LLM 调用（调研、规划、成稿、校验修复、评审），
+            如果每步都使用昂贵慢速模型，单次任务延迟会拉长到数分钟且账单难以承受。
+            随着低延迟 Flash 模型在代码与结构化输出上达到可用线，配合按任务路由（高频短回合走 Flash，复杂推理走强模型）
+            与共享对话前缀缓存，多步内容生产与研发自动化正在真正迈过性价比临界点。
+    expected:
+      platform: wechat

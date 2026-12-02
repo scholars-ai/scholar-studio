@@ -1,0 +1,64 @@
+# 小红书文章评审 Rubric（带 2/5/8/10 分档标尺 + 事实准确一票否决）
+id: article-xiaohongshu
+version: v1
+pass_threshold: 72.0
+dimensions:
+  - key: accuracy
+    name: 事实准确
+    description: 所有事实、数字、结论与原始素材严格一致，无编造经历或夸大承诺。
+    weight: 0.30
+    veto_below: 6.0
+    anchors:
+      - score: 2
+        description: 出现明显编造数字、曲解原文结论，或伪造“我实测了N天”等虚假亲身经历。
+      - score: 6
+        description: 主体事实正确，但个别措辞略显绝对或未交代边界条件。
+      - score: 8
+        description: 事实与数据均可回溯至素材，表述克制准确。
+      - score: 10
+        description: 事实精准无误且把技术术语准确转译为生活化表达，零幻觉。
+
+  - key: hook_and_scanability
+    name: 钩子与扫读体验
+    description: 20 字内标题有明确利益点/反差，短段+清单+小标题让手机一屏抓住重点。
+    weight: 0.25
+    veto_below: null
+    anchors:
+      - score: 2
+        description: 标题像新闻通稿或超长，大段密密麻麻文字，手机端毫无阅读欲望。
+      - score: 5
+        description: 有分段但开头平淡，重点被埋在长句里，不够利落。
+      - score: 8
+        description: 开头两段直击痛点，3-4个分点清晰利落，节奏明快好扫读。
+      - score: 10
+        description: 标题强钩子不标题党，每屏都有信息增量与视觉锚点，极具收藏欲。
+
+  - key: conversational_trust
+    name: 口语感与信任感
+    description: 像懂技术的朋友分享干货，自然真诚、无AI翻译腔和空洞营销感。
+    weight: 0.25
+    veto_below: null
+    anchors:
+      - score: 2
+        description: 满篇“综上所述”“赋能”“重磅来袭”等AI八股文或浮夸营销口吻。
+      - score: 5
+        description: 语言通顺但偏书面报告体，缺少真实分享的温度和画面感。
+      - score: 8
+        description: 口语自然、术语有大白话解释，读起来像真人同行笔记。
+      - score: 10
+        description: 表达精炼有呼吸感，互动收尾自然，既专业又有亲和力。
+
+  - key: actionable_value
+    name: 实用价值
+    description: 给出明确结论、适用判断标准或可执行步骤，而非只搬运新闻。
+    weight: 0.20
+    veto_below: null
+    anchors:
+      - score: 2
+        description: 纯新闻复述，读者看完不知道和自己有什么关系。
+      - score: 5
+        description: 提到了几个变化，但缺乏选择建议或落地场景。
+      - score: 8
+        description: 给出清晰的“怎么用/值不值得切”判断标准，有明确收藏价值。
+      - score: 10
+        description: 干货密度高，读者看完立刻能复用在自己的工作流中。
