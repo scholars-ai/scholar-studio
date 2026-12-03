@@ -21,6 +21,7 @@ from scholar_studio.workflows import (
     WritingWorkflow,
     check_article_constraints,
     count_hashtags,
+    title_effective_length,
     visible_character_count,
 )
 
@@ -50,8 +51,9 @@ def test_constraints_check_counts_visible_chars_and_hashtags_accurately() -> Non
     assert count_hashtags(md) == 3
     assert visible_character_count(md) > 500
 
-    ok_report = check_article_constraints("API 账单砍半的 3 个变化", md, profile)
+    ok_report = check_article_constraints("DeepSeek V4.1 Flash 最实用的 3 个变化", md, profile)
     assert ok_report.passed is True
+    assert title_effective_length("DeepSeek V4.1 Flash 最实用的 3 个变化") == 19
     assert ok_report.tag_count == 3
 
     long_title = "这是一个故意写得非常非常长超过二十个字的小红书标题测试"

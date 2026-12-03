@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 
@@ -39,6 +40,12 @@ def count_hashtags(markdown: str) -> int:
     return len(_HASHTAG.findall(markdown))
 
 
+def title_effective_length(title: str) -> int:
+    """Chinese social-platform title length: non-ASCII = 1, ASCII = 0.5 (ceil)."""
+    weight = sum(0.5 if ord(ch) < 128 else 1.0 for ch in title)
+    return math.ceil(weight)
+
+
 def check_article_constraints(
     title: str,
     content_md: str,
@@ -50,14 +57,15 @@ def check_article_constraints(
 
     chars = visible_character_count(norm_content)
     tags = count_hashtags(norm_content)
+    title_len = title_effective_length(norm_title)
     hard = profile.hard_constraints
 
     violations: list[str] = []
     if not norm_title:
         violations.append("标题不能为空")
-    elif len(norm_title) > hard.title_max_characters:
+    elif title_len > hard.title_max_characters:
         violations.append(
-            f"标题当前 {len(norm_title)} 字，超过平台上限 {hard.title_max_characters} 字"
+            f"标题当前等效 {title_len} 字，超过平台上限 {hard.title_max_characters} 字"
         )
 
     if chars < hard.min_characters:

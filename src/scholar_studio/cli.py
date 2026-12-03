@@ -22,6 +22,7 @@ from scholar_runtime import (
     AgentOutput,
     EvalCase,
     EvalDataset,
+    EvalReport,
     FunctionGrader,
     GradeResult,
     JsonlTraceHook,
@@ -29,6 +30,8 @@ from scholar_runtime import (
     RubricJudgeGrader,
     RunHook,
     ToolUsageGrader,
+    compare_reports,
+    format_comparison_markdown,
     format_report_markdown,
     run_eval,
 )
@@ -422,6 +425,10 @@ def main() -> int:
     p_eval_w.add_argument("--dataset", type=str, default=None)
     p_eval_w.add_argument("--platform", type=str, default=None)
 
+    p_cmp = sub.add_parser("eval-compare", help="Diff two saved EvalReport JSON files")
+    p_cmp.add_argument("baseline", type=str, help="Baseline report JSON path")
+    p_cmp.add_argument("candidate", type=str, help="Candidate report JSON path")
+
     args = parser.parse_args()
     if args.cmd == "db-init":
         return asyncio.run(cmd_db_init())
@@ -437,6 +444,11 @@ def main() -> int:
         return asyncio.run(cmd_write(args.limit, args.platform))
     if args.cmd == "eval-writing":
         return asyncio.run(cmd_eval_writing(args.experiment, args.dataset, args.platform))
+    if args.cmd == "eval-compare":
+        base = EvalReport.load_json(Path(args.baseline))
+        cand = EvalReport.load_json(Path(args.candidate))
+        print(format_comparison_markdown(compare_reports(base, cand)))
+        return 0
     return 1
 
 
